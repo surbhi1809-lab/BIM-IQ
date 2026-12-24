@@ -1,0 +1,3 @@
+question,expected_status,document_id,revision,page,clause
+What is our standard for tagging doors?,Supported,DOC-001,R01,3,3.2
+How should retained existing doors be tagged during renovation?,No usable source,,,,

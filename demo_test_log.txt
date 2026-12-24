@@ -1,0 +1,7 @@
+What is our standard for tagging doors? 
+ Supported
+DOC-001 R01 3 3.2 Door tagging Every door shown on an architectural plan must have a unique door identification tag. The tag identifier must
+match the door schedule.
+How should retained existing doors be tagged during renovation? 
+ No usable source
+Two demo checks passed. Not an independent evaluation.
