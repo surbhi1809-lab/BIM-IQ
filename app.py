@@ -14,7 +14,8 @@ with a:
   status,hits,near=search(q,clauses)
   st.subheader(status)
   if status=='Supported': st.success('One clause meets the keyword coverage rule. Verify the source before applying it.')
-  else: st.warning('No unique verified answer. Do not infer a missing standard from search failure alone; reviewer verification is required.')
+  elif status=='Multiple matching clauses': st.info('Multiple clauses meet the keyword coverage rule. Read the cited passages together and verify their applicability; multiple matches do not imply a conflict.')
+  else: st.warning('No clause meets the keyword coverage rule. Related passages may appear below. Search failure is not proof of a missing standard.')
   st.caption('Searched active documents: '+', '.join(r['document_id']+' '+r['revision'] for r in register if r['status']=='Active'))
   for h in hits or [x[1] for x in near]:
    st.markdown(f"**{h['title']} | {h['document_id']} | {h['revision']} | PDF page {h['page']}**")

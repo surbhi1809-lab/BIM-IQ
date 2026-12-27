@@ -31,7 +31,7 @@ def search(question,clauses):
  # Strict coverage: every substantive query term must occur in one clause.
  # This intentionally abstains on many paraphrases; no claim of semantic understanding.
  supported=[c for score,c in ranked if score==1]
- status='Supported' if len(supported)==1 else ('Review required' if supported else 'No usable source')
+ status='Supported' if len(supported)==1 else ('Multiple matching clauses' if supported else 'No usable source')
  return status,supported,ranked[:3]
 if __name__=='__main__':
  _,clauses,warnings,_=load()
