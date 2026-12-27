@@ -65,4 +65,41 @@ with d:
    except ValueError as e: st.error(str(e))
  saved=decisions(ROOT/'reviewer_local.sqlite3')
  st.dataframe(saved,hide_index=True)
+  # Manage saved drafts
+ st.divider()
+ st.subheader("Manage saved drafts")
+
+ if not saved.empty:
+    drafts = saved[saved["status"] == "Draft"]
+
+    if not drafts.empty:
+        selected_id = st.selectbox(
+            "Select draft to delete",
+            drafts["id"].tolist(),
+            format_func=lambda x: (
+                f"ID {x} | "
+                f"{drafts.loc[drafts['id'] == x, 'issue'].iloc[0]} | "
+                f"{drafts.loc[drafts['id'] == x, 'decision'].iloc[0]}"
+            )
+        )
+
+        confirmed = st.checkbox(
+            "I confirm deletion of this draft",
+            key=f"confirm_delete_{selected_id}"
+        )
+
+        if st.button("Delete selected draft", disabled=not confirmed):
+            import sqlite3
+
+            with sqlite3.connect(ROOT / "reviewer_local.sqlite3") as db:
+                db.execute(
+                    "DELETE FROM decisions WHERE id = ? AND status = ?",
+                    (int(selected_id), "Draft")
+                )
+
+            st.rerun()
+    else:
+        st.info("No drafts available for deletion.")
+ else:
+    st.info("No saved decisions yet.")
  st.download_button('Export draft decisions',saved.to_csv(index=False),'draft_decisions.csv')
