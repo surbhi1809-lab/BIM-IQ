@@ -1,0 +1,26 @@
+comment_id,project_id,review_id,asset_id,comment_text,category,provenance
+C001,P01,R01,A001,Door tag missing on plan.,Door tagging,Synthetic
+C002,P02,R02,A002,Door identifier does not match schedule.,Door tagging,Synthetic
+C003,P03,R03,A003,Duplicate door identification tag.,Door tagging,Synthetic
+C004,P04,R01,A004,Door tag missing on plan.,Door tagging,Synthetic
+C005,P05,R02,A005,Door identifier does not match schedule.,Door tagging,Synthetic
+C006,P01,R03,A006,Duplicate door identification tag.,Door tagging,Synthetic
+C007,P02,R01,A007,Door tag missing on plan.,Door tagging,Synthetic
+C008,P03,R02,A008,Door identifier does not match schedule.,Door tagging,Synthetic
+C009,P04,R03,A009,Duplicate door identification tag.,Door tagging,Synthetic
+C010,P05,R01,A010,Door tag missing on plan.,Door tagging,Synthetic
+C011,P01,R02,A011,Clarify tagging convention for retained existing doors.,Door tagging,Synthetic
+C012,P02,R03,A012,Should retained doors have a separate tag prefix?,Door tagging,Synthetic
+C013,P03,R01,A013,Clarify tagging convention for retained existing doors.,Door tagging,Synthetic
+C014,P04,R02,A014,Should retained doors have a separate tag prefix?,Door tagging,Synthetic
+C015,P05,R03,A015,Clarify tagging convention for retained existing doors.,Door tagging,Synthetic
+C016,P01,R01,A016,Should retained doors have a separate tag prefix?,Door tagging,Synthetic
+C017,P02,R02,A017,Clarify tagging convention for retained existing doors.,Door tagging,Synthetic
+C018,P03,R03,A018,Should retained doors have a separate tag prefix?,Door tagging,Synthetic
+C019,P04,R01,A019,Room number missing from tag.,Room tagging,Synthetic
+C020,P05,R02,A020,Room name not shown on plan.,Room tagging,Synthetic
+C021,P01,R03,A021,Room number missing from tag.,Room tagging,Synthetic
+C022,P02,R01,A022,Room name not shown on plan.,Room tagging,Synthetic
+C023,P03,R02,A023,Room number missing from tag.,Room tagging,Synthetic
+C024,P04,R03,A024,Room name not shown on plan.,Room tagging,Synthetic
+C025,P05,R01,A025,Room number missing from tag.,Room tagging,Synthetic
