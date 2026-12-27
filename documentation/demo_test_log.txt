@@ -1,0 +1,15 @@
+What is our standard for tagging doors? 
+ Review required
+DOC-001 R01 3 3.2 Door tagging Every door shown on an architectural plan must have a unique door identification tag. The tag
+identifier must match the door schedule.
+DOR-001 R01 5 3.4 Tag consistency Every door shown on an architectural plan must have a unique door identification tag. The tag
+identifier must match the door schedule, consistent with DOC-001 clause 3.2.
+DOR-001 R01 8 6.1 Tag content Display the instance Mark as the primary door tag. Show type code or rating in a secondary
+label only when required by the approved drawing convention.
+DOR-001 R01 19 17.2 Drawing audit Compare plans, elevations, schedules and details. Verify door swing, dimensions, tag
+readability, detail references and revision consistency.
+DOR-001 R01 20 18.3 Example review comment Comment RC-D01: Door D-L02-015 has a plan tag that differs from the schedule mark. Check
+section 3 and DOC-001 clause 3.2; correct the model data and verify the reissued sheet.
+How should retained existing doors be tagged during renovation? 
+ No usable source
+Two demo evidence checks passed. Not an independent evaluation.

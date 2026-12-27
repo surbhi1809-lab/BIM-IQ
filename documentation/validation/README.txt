@@ -1,0 +1,2 @@
+BIM IQ | Phase I supporting evidence
+Four PDF protocols and seven CSV registers. Keep these outside the searchable standards folder. Candidate tests are not executed or independently validated. Review and freeze before evaluation; do not tune on held-out cases. Source inventory describes the supplied ZIP, not the live app. The baseline CSV is copied unchanged. Submit the PDFs with the actual Phase I progress report and verified demo evidence; these are not a substitute for the progress report.
