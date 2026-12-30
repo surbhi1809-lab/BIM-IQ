@@ -2,9 +2,20 @@ import streamlit as st
 import pandas as pd
 from search import ROOT,load,search
 st.set_page_config(page_title='BIM IQ | Phase II',layout='wide')
-st.title('BIM IQ · Standards assistant')
+
+st.image(str(ROOT / "assets" / "bim_iq_logo.png"), width=480)
+st.markdown("### AI-Powered Architectural Knowledge Assistant")
+
 st.caption('Phase II | Synthetic corpus | Keyword and AI semantic retrieval')
+
 register,clauses,warnings,pages=load()
+
+m1, m2, m3 = st.columns(3)
+m1.metric("Active standards", sum(r["status"] == "Active" for r in register))
+m2.metric("Indexed pages", len(pages))
+m3.metric("Knowledge clauses", len(clauses))
+st.divider()
+
 for warning in warnings: st.warning(warning)
 a,b,c,d,e=st.tabs(['Ask BIM IQ','Source register','Review comments','Draft decisions','Retrieval comparison'])
 with a:
