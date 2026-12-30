@@ -1,12 +1,12 @@
 import streamlit as st
 import pandas as pd
 from search import ROOT,load,search
-st.set_page_config(page_title='BIM IQ | Phase I',layout='wide')
+st.set_page_config(page_title='BIM IQ | Phase II',layout='wide')
 st.title('BIM IQ · Standards assistant')
-st.caption('Phase I | Synthetic demonstration corpus | Keyword search, not generative AI')
+st.caption('Phase II | Synthetic corpus | Keyword and AI semantic retrieval')
 register,clauses,warnings,pages=load()
 for warning in warnings: st.warning(warning)
-a,b,c,d=st.tabs(['Ask BIM IQ','Source register','Review comments','Draft decisions'])
+a,b,c,d,e=st.tabs(['Ask BIM IQ','Source register','Review comments','Draft decisions','Retrieval comparison'])
 with a:
  example=st.selectbox('Try a demonstration',['What is our standard for tagging doors?','How should retained existing doors be tagged during renovation?','Custom question'])
  q=st.text_input('Question',value='' if example=='Custom question' else example,key=example)
@@ -66,3 +66,71 @@ with d:
  saved=decisions(ROOT/'reviewer_local.sqlite3')
  st.dataframe(saved,hide_index=True)
  st.download_button('Export draft decisions',saved.to_csv(index=False),'draft_decisions.csv')
+
+
+with e:
+    st.header("Keyword vs Semantic Search")
+    st.caption("Experimental retrieval comparison")
+
+    query = st.text_input(
+        "Enter an architectural standards question",
+        "How should door identifiers correspond with the schedule?",
+        key="comparison_query"
+    )
+
+    if st.button("Compare retrieval", key="compare"):
+        if not query.strip():
+            st.warning("Please enter a question.")
+        else:
+            left, right = st.columns(2)
+
+            with left:
+                st.subheader("Keyword search")
+                status, hits, near = search(query, clauses)
+                st.write(status)
+
+                for score, h in near:
+                    st.markdown(
+                        f"**{h['document_id']} | "
+                        f"{h['revision']} | Page {h['page']}**"
+                    )
+                    st.caption(f"Word coverage: {score:.3f}")
+                    st.write(h["clause"])
+                    st.write(h["excerpt"])
+                    st.divider()
+
+            with right:
+                st.subheader("AI semantic search")
+
+                try:
+                    from semantic_search import semantic_search
+
+                    with st.spinner("Retrieving evidence..."):
+                        results = semantic_search(query, clauses)
+
+                    st.info("Candidate evidence - reviewer verification required.")
+
+                    for i, (score, h) in enumerate(results):
+                        st.markdown(
+                            f"**{h['document_id']} | "
+                            f"{h['revision']} | Page {h['page']}**"
+                        )
+                        st.caption(f"Cosine similarity: {score:.3f}")
+                        st.write(h["clause"])
+                        st.write(h["excerpt"])
+
+                        st.download_button(
+                            "Download source PDF",
+                            (ROOT / "standards" / h["filename"]).read_bytes(),
+                            file_name=h["filename"],
+                            key=f"semantic_source_{i}"
+                        )
+                        st.divider()
+
+                except Exception as exc:
+                    st.error(f"Semantic search unavailable: {exc}")
+
+            st.warning(
+                "Similarity is not answer correctness. "
+                "Search failure is not proof of a missing standard."
+            )
