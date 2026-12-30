@@ -17,7 +17,7 @@ m3.metric("Knowledge clauses", len(clauses))
 st.divider()
 
 for warning in warnings: st.warning(warning)
-a,b,c,d,e=st.tabs(['Ask BIM IQ','Source register','Review comments','Draft decisions','Retrieval comparison'])
+a,b,c,d,e,f=st.tabs(['Ask BIM IQ','Source register','Review comments','Draft decisions','Retrieval comparison','Comment intelligence'])
 with a:
  example=st.selectbox('Try a demonstration',['What is our standard for tagging doors?','How should retained existing doors be tagged during renovation?','Custom question'])
  q=st.text_input('Question',value='' if example=='Custom question' else example,key=example)
@@ -144,4 +144,89 @@ with e:
             st.warning(
                 "Similarity is not answer correctness. "
                 "Search failure is not proof of a missing standard."
+            )
+
+
+with f:
+    st.header("AI Comment Intelligence")
+    st.caption(
+        "Identify recurring architectural review issues "
+        "using semantic classification."
+    )
+
+    if st.button("Analyse review comments"):
+        try:
+            from comment_intelligence import classify_comments
+            with st.spinner("Analysing architectural comments..."):
+                st.session_state["ai_comments"] = classify_comments(df)
+                st.session_state["ai_input"] = df.to_csv(index=False)
+        except Exception as exc:
+            st.session_state.pop("ai_comments", None)
+            st.error(f"AI analysis unavailable: {exc}")
+
+    if "ai_comments" in st.session_state:
+        if st.session_state["ai_input"] != df.to_csv(index=False):
+            st.warning("Comments have changed. Run the analysis again.")
+        else:
+            result = st.session_state["ai_comments"]
+
+            x, y, z = st.columns(3)
+            x.metric("Original comments", len(df))
+            y.metric("Distinct issue rows", len(result))
+            z.metric(
+                "Suggested issue groups",
+                result.loc[
+                    result.suggested_issue != "Unclassified",
+                    "suggested_issue"
+                ].nunique()
+            )
+
+            summary = result.groupby("suggested_issue").agg(
+                Issue_rows=("original_ids", "size"),
+                Projects=("project_id", "nunique")
+            )
+
+            st.subheader("Recurring architectural issues")
+            st.bar_chart(summary["Issue_rows"])
+            st.dataframe(summary)
+
+            st.subheader("Review AI-suggested classifications")
+
+            edited = result[[
+                "original_ids",
+                "project_id",
+                "review_id",
+                "asset_key",
+                "comment_text",
+                "category",
+                "suggested_issue",
+                "similarity",
+                "score_margin",
+                "review_status"
+            ]].copy()
+
+            edited["reviewer_issue"] = edited["suggested_issue"]
+            edited["reviewed"] = False
+
+            reviewed = st.data_editor(
+                edited,
+                hide_index=True,
+                disabled=[
+                    col for col in edited.columns
+                    if col not in ["reviewer_issue", "reviewed"]
+                ],
+                key="ai_comment_review"
+            )
+
+            st.download_button(
+                "Export comment analysis",
+                reviewed.to_csv(index=False),
+                "bim_iq_comment_analysis.csv",
+                mime="text/csv"
+            )
+
+            st.warning(
+                "AI suggestions require human verification. "
+                "Similarity scores are not accuracy percentages. "
+                "Reviewer edits are session-based; export to retain them."
             )
