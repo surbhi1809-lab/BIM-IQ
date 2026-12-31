@@ -1,0 +1,20 @@
+{
+  "evaluation_type": "Preliminary candidate evaluation",
+  "semantic_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "dataset_sha256": "4b15d57374943f1e10a442cf33d4dcc87390a20e32396802653726c59777f1c1",
+  "indexed_pages": 33,
+  "indexed_clauses": 117,
+  "source_hashes": {
+    "BIM-001_R02.pdf": "a2385290fc5dc414ae66ce854329637ac4c5cb6521b8eb8dc09bdea0ae837cb7",
+    "DOC-001_R01.pdf": "7e2653f41ca0d827e37548bcb87bb2c443c6b5e231786bcad9878223543e496f",
+    "QC-001_R01.pdf": "7614014c1462e12a70e2ff7ec54b448db917e1da5f4348b221bdcb3384d4e5a3",
+    "DOR-001_R01.pdf": "86e52fb6b136517ad3982b3302c540bb2b8e1f8513b33ef5ba1a7f6800594df1"
+  },
+  "limitations": [
+    "Candidate labels require independent review",
+    "Answerable questions concentrate on DOR-001",
+    "Semantic retrieval has no automatic abstention rule",
+    "Recall is not answer correctness",
+    "No automatic knowledge gap decisions"
+  ]
+}
