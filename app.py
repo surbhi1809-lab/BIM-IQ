@@ -17,7 +17,7 @@ m3.metric("Knowledge clauses", len(clauses))
 st.divider()
 
 for warning in warnings: st.warning(warning)
-a,b,c,d,e,f=st.tabs(['Ask BIM IQ','Source register','Review comments','Draft decisions','Retrieval comparison','Comment intelligence'])
+a,b,c,d,e,f,g=st.tabs(['Ask BIM IQ','Source register','Review comments','Draft decisions','Retrieval comparison','Comment intelligence','Evidence intelligence'])
 with a:
  example=st.selectbox('Try a demonstration',['What is our standard for tagging doors?','How should retained existing doors be tagged during renovation?','Custom question'])
  q=st.text_input('Question',value='' if example=='Custom question' else example,key=example)
@@ -90,6 +90,9 @@ with e:
     )
 
     if st.button("Compare retrieval", key="compare"):
+        st.session_state["last_comparison_query"] = query
+
+    if st.session_state.get("last_comparison_query") == query:
         if not query.strip():
             st.warning("Please enter a question.")
         else:
@@ -99,6 +102,7 @@ with e:
                 st.subheader("Keyword search")
                 status, hits, near = search(query, clauses)
                 st.write(status)
+                st.caption("Keyword coverage result, not a determination of whether a standard exists.")
 
                 for score, h in near:
                     st.markdown(
@@ -187,7 +191,7 @@ with f:
             )
 
             st.subheader("Recurring architectural issues")
-            st.bar_chart(summary["Issue_rows"])
+            st.bar_chart(summary.reset_index(), x="suggested_issue", y="Issue_rows", horizontal=True)
             st.dataframe(summary)
 
             st.subheader("Review AI-suggested classifications")
@@ -229,4 +233,301 @@ with f:
                 "AI suggestions require human verification. "
                 "Similarity scores are not accuracy percentages. "
                 "Reviewer edits are session-based; export to retain them."
+            )
+
+
+with g:
+    st.header("Architectural Evidence Intelligence")
+    st.caption(
+        "Connect recurring review issues with traceable "
+        "architectural standards."
+    )
+
+    questions = {
+        "Missing door identification":
+            "What are the requirements for door identification tags?",
+        "Door schedule mismatch":
+            "How should door identifiers correspond with the door schedule?",
+        "Duplicate door identification":
+            "Must door identification tags be unique?",
+        "Retained door tagging convention":
+            "How should retained existing doors be tagged during renovation?",
+        "Missing room number":
+            "What are the requirements for room numbering and tags?",
+        "Missing room name":
+            "What are the requirements for displaying room names?"
+    }
+
+    if (
+        "ai_comments" not in st.session_state
+        or st.session_state.get("ai_input") != df.to_csv(index=False)
+    ):
+        st.info(
+            "Run Analyse review comments in the "
+            "Comment intelligence tab first."
+        )
+    else:
+        verified = reviewed.copy()
+
+        verified["effective_issue"] = verified["suggested_issue"]
+
+        mask = verified["reviewed"].fillna(False).astype(bool)
+
+        verified.loc[mask, "effective_issue"] = (
+            verified.loc[mask, "reviewer_issue"]
+            .fillna("Unclassified")
+            .replace("", "Unclassified")
+        )
+
+        available = sorted(
+            verified["effective_issue"].unique()
+        )
+
+        selected = st.selectbox(
+            "Select architectural issue",
+            available,
+            key="evidence_issue"
+        )
+
+        selected_rows = verified[
+            verified["effective_issue"] == selected
+        ]
+
+        k1, k2, k3, k4 = st.columns(4)
+
+        k1.metric("Issue records", len(selected_rows))
+        k2.metric(
+            "Projects",
+            selected_rows.project_id.nunique()
+        )
+        k3.metric(
+            "Project/review pairs",
+            len(selected_rows[
+                ["project_id", "review_id"]
+            ].drop_duplicates())
+        )
+        k4.metric(
+            "Reviewed records",
+            int(selected_rows.reviewed.sum())
+        )
+
+        st.subheader("Related review comments")
+
+        st.dataframe(
+            selected_rows[[
+                "original_ids",
+                "project_id",
+                "review_id",
+                "comment_text",
+                "reviewed"
+            ]],
+            hide_index=True
+        )
+
+        st.info(
+            "Unreviewed classifications remain AI suggestions."
+        )
+
+        evidence_query = st.text_input(
+            "Standards evidence question",
+            questions.get(selected, selected),
+            key="evidence_question_" + selected
+        )
+
+        method = st.radio(
+            "Retrieval method",
+            ["AI semantic search", "Keyword search"],
+            horizontal=True,
+            key="evidence_method"
+        )
+
+        if evidence_query.strip():
+            candidates = []
+
+            if method == "AI semantic search":
+                try:
+                    from semantic_search import semantic_search
+                    candidates = semantic_search(
+                        evidence_query, clauses
+                    )
+                except Exception as exc:
+                    st.warning(
+                        f"AI unavailable: {exc}. "
+                        "Using keyword fallback."
+                    )
+                    status, hits, candidates = search(
+                        evidence_query, clauses
+                    )
+                    st.write(status)
+            else:
+                status, hits, candidates = search(
+                    evidence_query, clauses
+                )
+                st.write(status)
+
+            st.subheader("Candidate standards evidence")
+
+            st.caption(
+                "Searched active documents: " +
+                ", ".join(
+                    r["document_id"] + " " + r["revision"]
+                    for r in register
+                    if r["status"] == "Active"
+                )
+            )
+
+            refs = []
+
+            for i, (score, h) in enumerate(candidates):
+                with st.expander(
+                    f"{h['document_id']} | "
+                    f"{h['revision']} | "
+                    f"PDF page {h['page']} | "
+                    f"{h['clause']}",
+                    expanded=True
+                ):
+                    st.write(h["title"])
+                    st.caption(
+                        f"Retrieval score: {score:.3f}"
+                    )
+                    st.write(h["excerpt"])
+
+                    source_path = (
+                        ROOT / "standards" / h["filename"]
+                    )
+
+                    col1, col2 = st.columns(2)
+
+                    with fitz.open(source_path) as source:
+                        with fitz.open() as single:
+                            single.insert_pdf(
+                                source,
+                                from_page=h["page"] - 1,
+                                to_page=h["page"] - 1
+                            )
+                            col1.download_button(
+                                "Download cited page",
+                                single.tobytes(),
+                                f"{h['document_id']}_page_{h['page']}.pdf",
+                                mime="application/pdf",
+                                key=f"ev_page_{i}"
+                            )
+
+                    col2.download_button(
+                        "Download full standard",
+                        source_path.read_bytes(),
+                        h["filename"],
+                        mime="application/pdf",
+                        key=f"ev_full_{i}"
+                    )
+
+                    checked = st.checkbox(
+                        "I have checked this evidence",
+                        key=(
+                            f"ev_checked_{selected}_"
+                            f"{method}_{evidence_query}_"
+                            f"{h['document_id']}_"
+                            f"{h['revision']}_"
+                            f"{h['page']}_{h['clause']}"
+                        )
+                    )
+
+                    if checked:
+                        refs.append({
+                            k: h[k] for k in [
+                                "document_id",
+                                "revision",
+                                "page",
+                                "clause",
+                                "excerpt"
+                            ]
+                        })
+
+            if not candidates:
+                st.warning("No candidate passages retrieved.")
+
+            st.warning(
+                "Similarity is not correctness. "
+                "Search failure is not proof of a missing "
+                "standard. Human verification is required."
+            )
+
+            st.subheader("Architectural reviewer decision")
+
+            with st.form("intelligent_evidence_decision"):
+                reviewer = st.text_input(
+                    "Reviewer name or role",
+                    "Simulated BIM coordinator"
+                )
+
+                simulated = st.checkbox(
+                    "Simulated reviewer", True
+                )
+
+                outcome = st.selectbox(
+                    "Proposed decision",
+                    [
+                        "Insufficient evidence",
+                        "Existing rule",
+                        "Ambiguous guidance",
+                        "Suspected gap"
+                    ]
+                )
+
+                rationale = st.text_area(
+                    "Reason and evidence checked"
+                )
+
+                submitted = st.form_submit_button(
+                    "Save evidence decision as draft"
+                )
+
+                if submitted:
+                    if outcome == "Existing rule" and not refs:
+                        st.error(
+                            "Check at least one relevant "
+                            "source before saving an existing rule."
+                        )
+                    else:
+                        try:
+                            save_decision(
+                                ROOT / "reviewer_local.sqlite3",
+                                selected,
+                                outcome,
+                                rationale,
+                                reviewer,
+                                refs,
+                                ", ".join(
+                                    selected_rows.original_ids
+                                ),
+                                simulated
+                            )
+                            st.success(
+                                "Evidence decision saved as draft."
+                            )
+                        except ValueError as exc:
+                            st.error(str(exc))
+
+            st.subheader("Saved draft decisions")
+
+            saved_evidence = decisions(
+                ROOT / "reviewer_local.sqlite3"
+            )
+
+            st.dataframe(
+                saved_evidence,
+                hide_index=True
+            )
+
+            st.download_button(
+                "Export evidence decisions",
+                saved_evidence.to_csv(index=False),
+                "bim_iq_evidence_decisions.csv",
+                mime="text/csv",
+                key="export_evidence_decisions"
+            )
+
+            st.caption(
+                "Drafts are not approved firm standards. "
+                "Local storage may reset on cloud deployment."
             )
