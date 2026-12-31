@@ -1,0 +1,25 @@
+{
+  "evaluation_type": "Preliminary synthetic development evaluation",
+  "model": "sentence-transformers/all-MiniLM-L6-v2",
+  "total_comments": 36,
+  "correct_predictions": 16,
+  "incorrect_predictions": 20,
+  "accuracy_percent": 44.44,
+  "macro_f1_percent": 46.62,
+  "known_issue_accuracy_percent": 36.67,
+  "manual_review_cases": 6,
+  "correct_manual_review_flags": 5,
+  "false_acceptances": 1,
+  "known_issues_sent_to_manual_review": 16,
+  "manual_review_recall_percent": 83.33,
+  "threshold": 0.45,
+  "margin": 0.05,
+  "dataset_sha256": "b30441200509c9a53bed3448169120de07861509299e3b5781fca952caff1037",
+  "classifier_sha256": "ffa4b007908bc7ea8393117338af52e087560f12d1c99834934e5dc902d791b5",
+  "limitations": [
+    "Synthetic candidate reference labels",
+    "Broad input categories supplied in advance",
+    "Not independently expert validated",
+    "Not a final held-out benchmark"
+  ]
+}

@@ -1,0 +1,37 @@
+comment_id,project_id,review_id,asset_id,comment_text,category,gold_issue,provenance,label_status
+T001,TP01,TEST-R01,TA001,Opening D14 has no identifying annotation.,Door tagging,Missing door identification,AI-assisted synthetic,Candidate - review required
+T002,TP02,TEST-R01,TA002,Provide a door mark at the entrance to the lobby.,Door tagging,Missing door identification,AI-assisted synthetic,Candidate - review required
+T003,TP03,TEST-R01,TA003,The plan does not identify the door beside the stair.,Door tagging,Missing door identification,AI-assisted synthetic,Candidate - review required
+T004,TP04,TEST-R01,TA004,Add the omitted identification label to the new opening.,Door tagging,Missing door identification,AI-assisted synthetic,Candidate - review required
+T005,TP05,TEST-R01,TA005,Several openings are shown without their individual marks.,Door tagging,Missing door identification,AI-assisted synthetic,Candidate - review required
+T006,TP06,TEST-R01,TA006,The plan shows D12 but the schedule lists D21.,Door tagging,Door schedule mismatch,AI-assisted synthetic,Candidate - review required
+T007,TP01,TEST-R01,TA007,Reconcile the opening reference with the schedule entry.,Door tagging,Door schedule mismatch,AI-assisted synthetic,Candidate - review required
+T008,TP02,TEST-R01,TA008,The scheduled mark differs from the drawing annotation.,Door tagging,Door schedule mismatch,AI-assisted synthetic,Candidate - review required
+T009,TP03,TEST-R01,TA009,Correct the inconsistent door number between plan and schedule.,Door tagging,Door schedule mismatch,AI-assisted synthetic,Candidate - review required
+T010,TP04,TEST-R01,TA010,The entrance identification does not correspond to its tabulated record.,Door tagging,Door schedule mismatch,AI-assisted synthetic,Candidate - review required
+T011,TP05,TEST-R01,TA011,Two separate openings have been assigned D07.,Door tagging,Duplicate door identification,AI-assisted synthetic,Candidate - review required
+T012,TP06,TEST-R01,TA012,The same door mark appears at different locations.,Door tagging,Duplicate door identification,AI-assisted synthetic,Candidate - review required
+T013,TP01,TEST-R01,TA013,Allocate individual references to these identically numbered openings.,Door tagging,Duplicate door identification,AI-assisted synthetic,Candidate - review required
+T014,TP02,TEST-R01,TA014,D15 has been used twice on this floor.,Door tagging,Duplicate door identification,AI-assisted synthetic,Candidate - review required
+T015,TP03,TEST-R01,TA015,Resolve the repeated opening identifiers.,Door tagging,Duplicate door identification,AI-assisted synthetic,Candidate - review required
+T016,TP04,TEST-R01,TA016,Confirm the identification format for doors remaining in place.,Door tagging,Retained door tagging convention,AI-assisted synthetic,Candidate - review required
+T017,TP05,TEST-R01,TA017,Do reused openings require a different numbering convention?,Door tagging,Retained door tagging convention,AI-assisted synthetic,Candidate - review required
+T018,TP06,TEST-R01,TA018,Clarify whether original door marks should carry forward into refurbishment.,Door tagging,Retained door tagging convention,AI-assisted synthetic,Candidate - review required
+T019,TP01,TEST-R01,TA019,Define the annotation convention for existing doors that are not replaced.,Door tagging,Retained door tagging convention,AI-assisted synthetic,Candidate - review required
+T020,TP02,TEST-R01,TA020,Should unchanged openings receive a distinct identification prefix?,Door tagging,Retained door tagging convention,AI-assisted synthetic,Candidate - review required
+T021,TP03,TEST-R01,TA021,The meeting room has a name but no numerical reference.,Room tagging,Missing room number,AI-assisted synthetic,Candidate - review required
+T022,TP04,TEST-R01,TA022,Provide the omitted space identification number.,Room tagging,Missing room number,AI-assisted synthetic,Candidate - review required
+T023,TP05,TEST-R01,TA023,The room label lacks its assigned number.,Room tagging,Missing room number,AI-assisted synthetic,Candidate - review required
+T024,TP06,TEST-R01,TA024,Add a numerical identifier to the reception space.,Room tagging,Missing room number,AI-assisted synthetic,Candidate - review required
+T025,TP01,TEST-R01,TA025,The office annotation contains no room reference number.,Room tagging,Missing room number,AI-assisted synthetic,Candidate - review required
+T026,TP02,TEST-R01,TA026,Room 104 has no descriptive title.,Room tagging,Missing room name,AI-assisted synthetic,Candidate - review required
+T027,TP03,TEST-R01,TA027,Identify the function of this space in its annotation.,Room tagging,Missing room name,AI-assisted synthetic,Candidate - review required
+T028,TP04,TEST-R01,TA028,The room number is present but its name is absent.,Room tagging,Missing room name,AI-assisted synthetic,Candidate - review required
+T029,TP05,TEST-R01,TA029,Provide the missing space designation.,Room tagging,Missing room name,AI-assisted synthetic,Candidate - review required
+T030,TP06,TEST-R01,TA030,The enclosed office is numbered without a room name.,Room tagging,Missing room name,AI-assisted synthetic,Candidate - review required
+T031,TP01,TEST-R01,TA031,Please check this door before issuing the drawing.,Door tagging,Unclassified,AI-assisted synthetic,Candidate - review required
+T032,TP02,TEST-R01,TA032,Confirm the required fire resistance of the assembly.,Door tagging,Unclassified,AI-assisted synthetic,Candidate - review required
+T033,TP03,TEST-R01,TA033,Review the room information before submission.,Room tagging,Unclassified,AI-assisted synthetic,Candidate - review required
+T034,TP04,TEST-R01,TA034,Confirm the required ventilation rate for this space.,Room tagging,Unclassified,AI-assisted synthetic,Candidate - review required
+T035,TP05,TEST-R01,TA035,Coordinate the structural beam depth with the ceiling.,Other,Unclassified,AI-assisted synthetic,Candidate - review required
+T036,TP06,TEST-R01,TA036,Verify the external wall insulation thickness.,Other,Unclassified,AI-assisted synthetic,Candidate - review required

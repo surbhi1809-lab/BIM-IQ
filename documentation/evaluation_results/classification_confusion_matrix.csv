@@ -1,0 +1,8 @@
+Actual issue,Door schedule mismatch,Duplicate door identification,Missing door identification,Missing room name,Missing room number,Retained door tagging convention,Unclassified
+Door schedule mismatch,3,0,0,0,0,0,2
+Duplicate door identification,0,2,0,0,0,0,3
+Missing door identification,0,0,1,0,0,0,4
+Missing room name,0,0,0,1,1,0,3
+Missing room number,0,0,0,1,1,0,3
+Retained door tagging convention,0,0,1,0,0,3,1
+Unclassified,0,0,0,0,1,0,5
