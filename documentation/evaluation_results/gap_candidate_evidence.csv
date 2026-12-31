@@ -1,0 +1,127 @@
+scenario_id,question,method,rank,score,document_id,revision,page,clause,excerpt,reviewer_outcome,reviewer_rationale
+G01,What are the requirements for new door tags?,Keyword,1,0.75,DOR-001,R01,3,1.1 Purpose,"Apply this synthetic office manual to new architectural doors in BIM models, plans, schedules
+and details. It supplements BIM-001 and DOC-001; project-specific approved requirements
+govern construction.",,
+G01,What are the requirements for new door tags?,Keyword,2,0.75,DOR-001,R01,20,18.1 Example opening,"D-L02-015 is a fictional new internal single-swing timber door of type DT-01. Its nominal leaf
+size is 900 x 2100 mm, solely an example of schedule data, not a minimum requirement.",,
+G01,What are the requirements for new door tags?,Keyword,3,0.5,DOC-001,R01,3,3.2 Door tagging,"Every door shown on an architectural plan must have a unique door identification tag. The tag
+identifier must match the door schedule.",,
+G01,What are the requirements for new door tags?,Semantic,1,0.693945,DOC-001,R01,3,3.2 Door tagging,"Every door shown on an architectural plan must have a unique door identification tag. The tag
+identifier must match the door schedule.",,
+G01,What are the requirements for new door tags?,Semantic,2,0.647983,DOR-001,R01,5,3.4 Tag consistency,"Every door shown on an architectural plan must have a unique door identification tag. The tag
+identifier must match the door schedule, consistent with DOC-001 clause 3.2.",,
+G01,What are the requirements for new door tags?,Semantic,3,0.510889,DOR-001,R01,8,6.1 Tag content,"Display the instance Mark as the primary door tag. Show type code or rating in a secondary
+label only when required by the approved drawing convention.",,
+G02,Must individual door opening marks be unique?,Keyword,1,0.8,DOR-001,R01,5,3.1 Door numbering,"Assign each new door a unique mark using D-L02-015 format: D denotes door, L02 denotes
+level and 015 is a sequential opening number. Use L00 for ground level and B01 for basement
+one.",,
+G02,Must individual door opening marks be unique?,Keyword,2,0.6,DOR-001,R01,4,2.4 Type versus instance,"Use a door type for shared construction and dimensional properties. Use an instance mark for
+each physical opening. Double-leaf assemblies receive one opening mark.",,
+G02,Must individual door opening marks be unique?,Keyword,3,0.6,DOR-001,R01,9,7.1 Required columns,"Include door mark, type, level, room association, nominal leaf width and height, clear opening
+where verified, operation, handing, leaf and frame materials, finish, hardware set, performance
+requirements and remarks.",,
+G02,Must individual door opening marks be unique?,Semantic,1,0.542186,DOC-001,R01,3,3.2 Door tagging,"Every door shown on an architectural plan must have a unique door identification tag. The tag
+identifier must match the door schedule.",,
+G02,Must individual door opening marks be unique?,Semantic,2,0.506117,DOR-001,R01,5,3.4 Tag consistency,"Every door shown on an architectural plan must have a unique door identification tag. The tag
+identifier must match the door schedule, consistent with DOC-001 clause 3.2.",,
+G02,Must individual door opening marks be unique?,Semantic,3,0.458424,DOR-001,R01,13,11.1 Hardware sets,"Assign a hardware set identifier to each door, for example HS-01. The hardware schedule
+defines hinges, latch or lock, closer, stops, seals and other components as applicable.",,
+G03,Can multiple door openings share a type code?,Keyword,1,0.428571,DOR-001,R01,4,2.4 Type versus instance,"Use a door type for shared construction and dimensional properties. Use an instance mark for
+each physical opening. Double-leaf assemblies receive one opening mark.",,
+G03,Can multiple door openings share a type code?,Keyword,2,0.428571,DOR-001,R01,5,3.2 Type identification,"Use DT-01, DT-02 and subsequent type codes for repeatable door assemblies. A type code
+may occur many times; an instance mark must not be duplicated.",,
+G03,Can multiple door openings share a type code?,Keyword,3,0.428571,DOR-001,R01,8,6.1 Tag content,"Display the instance Mark as the primary door tag. Show type code or rating in a secondary
+label only when required by the approved drawing convention.",,
+G03,Can multiple door openings share a type code?,Semantic,1,0.580882,DOR-001,R01,5,3.2 Type identification,"Use DT-01, DT-02 and subsequent type codes for repeatable door assemblies. A type code
+may occur many times; an instance mark must not be duplicated.",,
+G03,Can multiple door openings share a type code?,Semantic,2,0.554632,DOR-001,R01,4,2.4 Type versus instance,"Use a door type for shared construction and dimensional properties. Use an instance mark for
+each physical opening. Double-leaf assemblies receive one opening mark.",,
+G03,Can multiple door openings share a type code?,Semantic,3,0.484427,DOR-001,R01,6,4.1 Family category,"Model doors using the Doors category in Revit, with appropriate wall-hosted or approved
+alternative families. Avoid generic models for schedulable door openings.",,
+G04,Can new doors use generic model families?,Keyword,1,0.571429,DOR-001,R01,6,4.1 Family category,"Model doors using the Doors category in Revit, with appropriate wall-hosted or approved
+alternative families. Avoid generic models for schedulable door openings.",,
+G04,Can new doors use generic model families?,Keyword,2,0.428571,DOR-001,R01,3,1.1 Purpose,"Apply this synthetic office manual to new architectural doors in BIM models, plans, schedules
+and details. It supplements BIM-001 and DOC-001; project-specific approved requirements
+govern construction.",,
+G04,Can new doors use generic model families?,Keyword,3,0.428571,DOR-001,R01,5,3.1 Door numbering,"Assign each new door a unique mark using D-L02-015 format: D denotes door, L02 denotes
+level and 015 is a sequential opening number. Use L00 for ground level and B01 for basement
+one.",,
+G04,Can new doors use generic model families?,Semantic,1,0.673687,DOR-001,R01,6,4.1 Family category,"Model doors using the Doors category in Revit, with appropriate wall-hosted or approved
+alternative families. Avoid generic models for schedulable door openings.",,
+G04,Can new doors use generic model families?,Semantic,2,0.530621,DOR-001,R01,4,2.4 Type versus instance,"Use a door type for shared construction and dimensional properties. Use an instance mark for
+each physical opening. Double-leaf assemblies receive one opening mark.",,
+G04,Can new doors use generic model families?,Semantic,3,0.472369,DOR-001,R01,5,3.2 Type identification,"Use DT-01, DT-02 and subsequent type codes for repeatable door assemblies. A type code
+may occur many times; an instance mark must not be duplicated.",,
+G05,How should unverified door ratings be recorded?,Keyword,1,0.5,DOR-001,R01,7,5.3 Performance parameters,"Provide separate fields for required fire rating, specified assembly rating, acoustic target,
+accessibility review and security requirement. Unverified values must remain Pending, not
+zero.",,
+G05,How should unverified door ratings be recorded?,Keyword,2,0.5,DOR-001,R01,8,6.1 Tag content,"Display the instance Mark as the primary door tag. Show type code or rating in a secondary
+label only when required by the approved drawing convention.",,
+G05,How should unverified door ratings be recorded?,Keyword,3,0.5,DOR-001,R01,14,12.3 Schedule annotation,"Record required and verified ratings separately. Identify fire-rated doors on drawings using the
+approved project legend and maintain consistency with the fire schedule.",,
+G05,How should unverified door ratings be recorded?,Semantic,1,0.503767,DOR-001,R01,15,13.4 Evidence,"Record the approved performance target and supporting product evidence. Flag unresolved
+requirements in the door schedule.",,
+G05,How should unverified door ratings be recorded?,Semantic,2,0.475778,DOR-001,R01,14,12.3 Schedule annotation,"Record required and verified ratings separately. Identify fire-rated doors on drawings using the
+approved project legend and maintain consistency with the fire schedule.",,
+G05,How should unverified door ratings be recorded?,Semantic,3,0.466526,BIM-001,R02,2,2.1 Door schedule,"Record the door identifier, type and level in the door schedule.",,
+G06,What prefix is required for retained existing doors?,Keyword,1,0.4,DOR-001,R01,8,6.1 Tag content,"Display the instance Mark as the primary door tag. Show type code or rating in a secondary
+label only when required by the approved drawing convention.",,
+G06,What prefix is required for retained existing doors?,Keyword,2,0.4,DOR-001,R01,9,7.1 Required columns,"Include door mark, type, level, room association, nominal leaf width and height, clear opening
+where verified, operation, handing, leaf and frame materials, finish, hardware set, performance
+requirements and remarks.",,
+G06,What prefix is required for retained existing doors?,Keyword,3,0.4,DOR-001,R01,14,12.3 Schedule annotation,"Record required and verified ratings separately. Identify fire-rated doors on drawings using the
+approved project legend and maintain consistency with the fire schedule.",,
+G06,What prefix is required for retained existing doors?,Semantic,1,0.519692,DOC-001,R01,3,3.2 Door tagging,"Every door shown on an architectural plan must have a unique door identification tag. The tag
+identifier must match the door schedule.",,
+G06,What prefix is required for retained existing doors?,Semantic,2,0.4972,DOR-001,R01,5,3.4 Tag consistency,"Every door shown on an architectural plan must have a unique door identification tag. The tag
+identifier must match the door schedule, consistent with DOC-001 clause 3.2.",,
+G06,What prefix is required for retained existing doors?,Semantic,3,0.486775,DOR-001,R01,13,11.1 Hardware sets,"Assign a hardware set identifier to each door, for example HS-01. The hardware schedule
+defines hinges, latch or lock, closer, stops, seals and other components as applicable.",,
+G07,What tag colour is required for renovation doors?,Keyword,1,0.6,DOR-001,R01,8,6.1 Tag content,"Display the instance Mark as the primary door tag. Show type code or rating in a secondary
+label only when required by the approved drawing convention.",,
+G07,What tag colour is required for renovation doors?,Keyword,2,0.4,DOC-001,R01,3,3.2 Door tagging,"Every door shown on an architectural plan must have a unique door identification tag. The tag
+identifier must match the door schedule.",,
+G07,What tag colour is required for renovation doors?,Keyword,3,0.4,DOR-001,R01,5,3.4 Tag consistency,"Every door shown on an architectural plan must have a unique door identification tag. The tag
+identifier must match the door schedule, consistent with DOC-001 clause 3.2.",,
+G07,What tag colour is required for renovation doors?,Semantic,1,0.586046,DOC-001,R01,3,3.2 Door tagging,"Every door shown on an architectural plan must have a unique door identification tag. The tag
+identifier must match the door schedule.",,
+G07,What tag colour is required for renovation doors?,Semantic,2,0.544565,DOR-001,R01,5,3.4 Tag consistency,"Every door shown on an architectural plan must have a unique door identification tag. The tag
+identifier must match the door schedule, consistent with DOC-001 clause 3.2.",,
+G07,What tag colour is required for renovation doors?,Semantic,3,0.446313,DOR-001,R01,8,6.1 Tag content,"Display the instance Mark as the primary door tag. Show type code or rating in a secondary
+label only when required by the approved drawing convention.",,
+G12,What fire rating is required for hospital doors?,Keyword,1,0.8,DOR-001,R01,14,12.3 Schedule annotation,"Record required and verified ratings separately. Identify fire-rated doors on drawings using the
+approved project legend and maintain consistency with the fire schedule.",,
+G12,What fire rating is required for hospital doors?,Keyword,2,0.6,DOR-001,R01,7,5.3 Performance parameters,"Provide separate fields for required fire rating, specified assembly rating, acoustic target,
+accessibility review and security requirement. Unverified values must remain Pending, not
+zero.",,
+G12,What fire rating is required for hospital doors?,Keyword,3,0.6,DOR-001,R01,8,6.1 Tag content,"Display the instance Mark as the primary door tag. Show type code or rating in a secondary
+label only when required by the approved drawing convention.",,
+G12,What fire rating is required for hospital doors?,Semantic,1,0.566053,DOR-001,R01,14,12.3 Schedule annotation,"Record required and verified ratings separately. Identify fire-rated doors on drawings using the
+approved project legend and maintain consistency with the fire schedule.",,
+G12,What fire rating is required for hospital doors?,Semantic,2,0.555762,DOR-001,R01,14,12.1 Required rating,"Obtain required fire resistance and smoke control performance from the approved fire strategy,
+applicable adopted regulations and compartmentation drawings. Record the source reference.",,
+G12,What fire rating is required for hospital doors?,Semantic,3,0.488212,DOR-001,R01,19,17.3 Performance audit,"Confirm required fire, acoustic, accessibility and security criteria have an approved source and
+verification status. Escalate unresolved safety-related items.",,
+G13,Can unapproved project exceptions override standards?,Keyword,1,0.333333,DOR-001,R01,3,1.3 Exceptions,"Record departures from office conventions in the project decision log with door mark, reason,
+approving person and date. Do not silently overwrite an approved requirement.",,
+G13,Can unapproved project exceptions override standards?,Keyword,2,0.166667,BIM-001,R02,1,1.1 Model organisation,Use approved project levels and maintain unique room numbers.,,
+G13,Can unapproved project exceptions override standards?,Keyword,3,0.166667,BIM-001,R02,1,1.3 Coordinates,"Use the project-approved shared coordinate system. Record the survey reference and obtain
+coordinator approval before changing the project origin.",,
+G13,Can unapproved project exceptions override standards?,Semantic,1,0.534539,DOR-001,R01,3,1.3 Exceptions,"Record departures from office conventions in the project decision log with door mark, reason,
+approving person and date. Do not silently overwrite an approved requirement.",,
+G13,Can unapproved project exceptions override standards?,Semantic,2,0.367035,QC-001,R01,1,1.4 Issue hold,"Escalate unresolved critical coordination issues to the project lead before release.
+Use limitation: AI-assisted fictional office guidance for fellowship testing. Not an approved practice standard or a
+substitute for project-specific requirements or statutory review.",,
+G13,Can unapproved project exceptions override standards?,Semantic,3,0.361445,DOR-001,R01,19,17.4 Release,"The responsible architect reviews the issue package and records approval or outstanding
+exceptions. A BIM IQ retrieval result is not an approval.",,
+G15,Can door marks change without a recorded change log?,Keyword,1,0.428571,DOR-001,R01,3,1.3 Exceptions,"Record departures from office conventions in the project decision log with door mark, reason,
+approving person and date. Do not silently overwrite an approved requirement.",,
+G15,Can door marks change without a recorded change log?,Keyword,2,0.428571,DOR-001,R01,5,3.3 Mark stability,"Retain assigned marks through design changes where the opening remains identifiable.
+Record renumbering in the change log and coordinate all affected sheets.",,
+G15,Can door marks change without a recorded change log?,Keyword,3,0.285714,DOR-001,R01,4,2.4 Type versus instance,"Use a door type for shared construction and dimensional properties. Use an instance mark for
+each physical opening. Double-leaf assemblies receive one opening mark.",,
+G15,Can door marks change without a recorded change log?,Semantic,1,0.473351,DOR-001,R01,5,3.3 Mark stability,"Retain assigned marks through design changes where the opening remains identifiable.
+Record renumbering in the change log and coordinate all affected sheets.",,
+G15,Can door marks change without a recorded change log?,Semantic,2,0.412096,DOR-001,R01,18,16.4 Issue tracking,"Record conflicts with door mark, location, evidence, owner and due date. Close issues only
+after the revised model or drawing is checked.",,
+G15,Can door marks change without a recorded change log?,Semantic,3,0.385027,BIM-001,R02,2,2.1 Door schedule,"Record the door identifier, type and level in the door schedule.",,
