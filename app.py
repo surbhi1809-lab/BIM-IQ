@@ -1,5 +1,6 @@
 import streamlit as st
 from applicability import assess_applicability
+from conflict_detection import detect_conflicts
 import pandas as pd
 from search import ROOT,load,search
 st.set_page_config(page_title='BIM IQ | Phase II',layout='wide')
@@ -468,6 +469,66 @@ with g:
 
             st.caption("Searched active revisions: " + searched_label)
 
+            conflicts = detect_conflicts(
+                [h for score, h in candidates],
+                context
+            )
+
+            def evidence_identity(source):
+                return (
+                    source["document_id"],
+                    source["revision"],
+                    source["page"],
+                    source["clause"],
+                    source["excerpt"]
+                )
+
+            conflict_keys = {
+                evidence_identity(item["source"])
+                for conflict in conflicts
+                for item in conflict["evidence"]
+            }
+
+            if conflicts:
+                st.warning(
+                    "Potential conflict detected. "
+                    "Recommended outcome: Ambiguous guidance. "
+                    "Do not select a requirement solely because "
+                    "it has a higher retrieval score."
+                )
+
+                for conflict in conflicts:
+                    st.write(conflict["reason"])
+
+                    for item in conflict["evidence"]:
+                        source = item["source"]
+
+                        st.markdown(
+                            "**"
+                            + source["document_id"]
+                            + " | "
+                            + source["revision"]
+                            + " | PDF page "
+                            + str(source["page"])
+                            + " | "
+                            + source["clause"]
+                            + "**"
+                        )
+
+                        st.write(source["excerpt"])
+
+                st.caption(
+                    "Check both conflicting passages below "
+                    "before recording ambiguous guidance."
+                )
+
+            else:
+                st.caption(
+                    "No explicit new-door prefix conflict "
+                    "detected among retrieved candidates. "
+                    "This is not proof of consistent guidance."
+                )
+
             refs = []
             applicable_refs = []
 
@@ -555,6 +616,9 @@ with g:
                             ]
                         }
                         ref.update(assessment)
+                        ref["potential_conflict"] = (
+                            evidence_identity(h) in conflict_keys
+                        )
                         refs.append(ref)
 
                         if not blocked:
@@ -600,7 +664,31 @@ with g:
                 )
 
                 if submitted:
-                    if outcome == "Existing rule" and not applicable_refs:
+                    checked_keys = {
+                        evidence_identity(ref) for ref in refs
+                    }
+
+                    if conflicts and outcome in (
+                        "Existing rule", "Suspected gap"
+                    ):
+                        st.error(
+                            "An unresolved potential conflict "
+                            "prevents this decision. Record "
+                            "Ambiguous guidance or Insufficient "
+                            "evidence for further review."
+                        )
+
+                    elif (
+                        conflicts
+                        and outcome == "Ambiguous guidance"
+                        and not conflict_keys.issubset(checked_keys)
+                    ):
+                        st.error(
+                            "Check all conflicting passages "
+                            "before saving ambiguous guidance."
+                        )
+
+                    elif outcome == "Existing rule" and not applicable_refs:
                         st.error(
                             "Check at least one potentially applicable "
                             "source before saving an existing rule. "
