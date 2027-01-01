@@ -11,13 +11,66 @@ st.caption('Phase II | Synthetic corpus | Keyword and AI semantic retrieval')
 
 register,clauses,warnings,pages=load()
 
-m1, m2, m3 = st.columns(3)
+searched_revisions = sorted({
+    c["document_id"] + " " + c["revision"]
+    for c in clauses
+})
+
+searched_label = ", ".join(searched_revisions) or "None"
+
+coverage_rows = []
+
+for r in register:
+    if r["status"] != "Active":
+        continue
+
+    dp = [
+        p for p in pages
+        if p["document_id"] == r["document_id"]
+        and p["revision"] == r["revision"]
+    ]
+
+    searchable = sum(p["clause_count"] > 0 for p in dp)
+
+    coverage_rows.append({
+        "Document": r["document_id"],
+        "Revision": r["revision"],
+        "Registered pages": int(r["pages"]),
+        "Processed pages": len(dp),
+        "Text-extracted pages": sum(not p["empty"] for p in dp),
+        "Searchable pages": searchable,
+        "Front matter": sum(
+            p["coverage"] == "Verified front matter" for p in dp
+        ),
+        "Empty pages": sum(p["empty"] for p in dp),
+        "Unexpected unindexed": sum(
+            p["coverage"] == "Text without numbered clauses"
+            for p in dp
+        ),
+        "Clauses": sum(p["clause_count"] for p in dp),
+        "Retrieval availability": (
+            "Searchable" if searchable
+            else "No searchable content" if dp
+            else "Skipped or unavailable"
+        )
+    })
+
+coverage_df = pd.DataFrame(coverage_rows)
+
+m1, m2, m3, m4 = st.columns(4)
 m1.metric("Active standards", sum(r["status"] == "Active" for r in register))
-m2.metric("Indexed pages", len(pages))
-m3.metric("Knowledge clauses", len(clauses))
+m2.metric("Searchable standards", len(searched_revisions))
+m3.metric("Text-extracted pages", sum(not p["empty"] for p in pages))
+m4.metric("Knowledge clauses", len(clauses))
 st.divider()
 
-for warning in warnings: st.warning(warning)
+if warnings:
+    st.warning(
+        "Knowledge coverage is incomplete or requires review. "
+        "Search results may omit relevant requirements."
+    )
+    for warning in warnings:
+        st.warning(warning)
 a,b,c,d,e,f,g=st.tabs(['Ask BIM IQ','Source register','Review comments','Draft decisions','Retrieval comparison','Comment intelligence','Evidence intelligence'])
 with a:
  example=st.selectbox('Try a demonstration',['What is our standard for tagging doors?','How should retained existing doors be tagged during renovation?','Custom question'])
@@ -28,7 +81,7 @@ with a:
   if status=='Supported': st.success('One clause meets the keyword coverage rule. Verify the source before applying it.')
   elif status=='Multiple matching clauses': st.info('Multiple clauses meet the keyword coverage rule. Read the cited passages together and verify their applicability; multiple matches do not imply a conflict.')
   else: st.warning('No clause meets the keyword coverage rule. Related passages may appear below. Search failure is not proof of a missing standard.')
-  st.caption('Searched active documents: '+', '.join(r['document_id']+' '+r['revision'] for r in register if r['status']=='Active'))
+  st.caption("Searched active revisions: " + searched_label)
   for h in hits or [x[1] for x in near]:
    st.markdown(f"**{h['title']} | {h['document_id']} | {h['revision']} | PDF page {h['page']}**")
    st.write(h['clause']); st.write(h['excerpt'])
@@ -44,7 +97,40 @@ with c:
 from workflow import group_comments,save_decision,decisions
 import fitz
 with b:
- st.caption(f"Indexed {len(pages)} pages; {sum(p['empty'] for p in pages)} empty pages.")
+ st.subheader("Architectural Knowledge Coverage")
+ st.dataframe(coverage_df, hide_index=True)
+
+ c1, c2, c3, c4 = st.columns(4)
+ c1.metric("Searchable pages", sum(p["clause_count"] > 0 for p in pages))
+ c2.metric("Verified front matter", sum(
+     p["coverage"] == "Verified front matter" for p in pages
+ ))
+ c3.metric("Empty pages", sum(p["empty"] for p in pages))
+ c4.metric("Unexpected unindexed", sum(
+     p["coverage"] == "Text without numbered clauses" for p in pages
+ ))
+
+ st.caption("Searched active revisions: " + searched_label)
+
+ st.info(
+     "Verified front matter is excluded from numbered-clause retrieval. "
+     "Document control and scope remain important for applicability."
+ )
+
+ if not warnings:
+     st.success("No unexpected extraction warnings in the current corpus.")
+
+ st.caption(
+     "Coverage counts describe extraction, not architectural "
+     "correctness or completeness of firm knowledge."
+ )
+
+ st.download_button(
+     "Download document coverage report",
+     coverage_df.to_csv(index=False),
+     "bim_iq_document_coverage.csv",
+     mime="text/csv"
+ )
  st.download_button('Download page index',pd.DataFrame(pages).to_csv(index=False),'page_index.csv')
 with d:
  st.warning('Draft demonstration only. Search failure is not proof of a missing standard. SQLite on Streamlit Cloud may reset; export decisions before leaving.')
@@ -83,6 +169,7 @@ with d:
 with e:
     st.header("Keyword vs Semantic Search")
     st.caption("Experimental retrieval comparison")
+    st.caption("Searched active revisions: " + searched_label)
 
     query = st.text_input(
         "Enter an architectural standards question",
@@ -379,14 +466,7 @@ with g:
 
             st.subheader("Candidate standards evidence")
 
-            st.caption(
-                "Searched active documents: " +
-                ", ".join(
-                    r["document_id"] + " " + r["revision"]
-                    for r in register
-                    if r["status"] == "Active"
-                )
-            )
+            st.caption("Searched active revisions: " + searched_label)
 
             refs = []
             applicable_refs = []
