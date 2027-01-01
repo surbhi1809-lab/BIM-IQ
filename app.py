@@ -1,6 +1,14 @@
 import streamlit as st
 from applicability import assess_applicability
 from conflict_detection import detect_conflicts
+from decision_traceability import build_snapshot, canonical_json
+from evidence_validation import (
+    EVIDENCE_ROLES,
+    DECISION_OUTCOMES,
+    validate_evidence_decision
+)
+import hashlib
+import json
 import pandas as pd
 from search import ROOT,load,search
 st.set_page_config(page_title='BIM IQ | Phase II',layout='wide')
@@ -134,37 +142,84 @@ with b:
  )
  st.download_button('Download page index',pd.DataFrame(pages).to_csv(index=False),'page_index.csv')
 with d:
- st.warning('Draft demonstration only. Search failure is not proof of a missing standard. SQLite on Streamlit Cloud may reset; export decisions before leaving.')
- groups=group_comments(df)
- issue=st.selectbox('Issue cluster',sorted(groups.issue.unique()))
- rows=groups[groups.issue==issue]
- st.dataframe(rows[['project_id','review_id','asset_key','comment_text','original_ids']],hide_index=True)
- st.write(f"{len(rows)} distinct issue rows; {rows.project_id.nunique()} projects; {len(rows[['project_id','review_id']].drop_duplicates())} project/review pairs")
- question=st.text_input('Evidence query', 'How should retained existing doors be tagged during renovation?' if issue=='Retained door tagging' else 'What is our standard for tagging doors?' if issue=='New door tag consistency' else 'What is our standard for room tagging?',key='issue_'+issue)
- status,hits,near=search(question,clauses)
- st.write(status)
- refs=[]
- for i,h in enumerate(hits or [x[1] for x in near]):
-  st.write(f"{h['document_id']} {h['revision']} | PDF page {h['page']} | {h['clause']}")
-  st.write(h['excerpt'])
-  refs.append({k:h[k] for k in ['document_id','revision','page','clause','excerpt']})
-  with fitz.open(ROOT/'standards'/h['filename']) as source:
-   with fitz.open() as single:
-    single.insert_pdf(source,from_page=h['page']-1,to_page=h['page']-1)
-    st.download_button('Download cited page',single.tobytes(),f"{h['document_id']}_page_{h['page']}.pdf",key=f'page_{i}')
- with st.form('decision'):
-  reviewer=st.text_input('Reviewer name or simulated role', 'Simulated BIM coordinator')
-  simulated=st.checkbox('Simulated reviewer',True)
-  decision=st.selectbox('Draft decision',['Existing rule','Ambiguous guidance','Suspected gap','Insufficient evidence'])
-  reason=st.text_area('Reason and evidence checked')
-  if st.form_submit_button('Save draft'):
-   try:
-    save_decision(ROOT/'reviewer_local.sqlite3',issue,decision,reason,reviewer,refs,', '.join(rows.original_ids),simulated)
-    st.success('Draft saved locally')
-   except ValueError as e: st.error(str(e))
- saved=decisions(ROOT/'reviewer_local.sqlite3')
- st.dataframe(saved,hide_index=True)
- st.download_button('Export draft decisions',saved.to_csv(index=False),'draft_decisions.csv')
+    st.header("Architectural Decision History")
+    st.info(
+        "Create new decisions through Evidence intelligence. "
+        "Historical decisions are read-only."
+    )
+
+    saved = decisions(ROOT / "reviewer_local.sqlite3")
+
+    if saved.empty:
+        st.info("No saved decisions yet.")
+    else:
+        history = saved.copy()
+        history["Traceability"] = history[
+            "traceability_version"
+        ].apply(
+            lambda v: "Legacy - incomplete traceability"
+            if pd.isna(v) else "Recorded snapshot"
+        )
+
+        st.dataframe(
+            history[[
+                "id", "created", "issue", "decision",
+                "reviewer", "status", "Traceability"
+            ]],
+            hide_index=True
+        )
+
+        chosen_id = st.selectbox(
+            "Reopen saved decision",
+            saved["id"].tolist(),
+            key="reopen_decision_id"
+        )
+
+        record = saved.loc[
+            saved["id"] == chosen_id
+        ].iloc[0]
+
+        st.subheader(record["decision"])
+        st.write("Issue:", record["issue"])
+        st.write("Reviewer:", record["reviewer"])
+        st.write("Simulated reviewer:", bool(record["simulated"]))
+        st.write("Original comment IDs:", record["original_ids"])
+        st.write("Reason:", record["reason"])
+
+        if pd.isna(record["traceability_version"]):
+            st.warning(
+                "Legacy record. Original query, retrieval "
+                "status and corpus fingerprint were not captured."
+            )
+        else:
+            snapshot = json.loads(
+                record["retrieval_snapshot"]
+            )
+            st.write("Original question:", snapshot["query"])
+            st.write("Method:", snapshot["retrieval_method"])
+            st.write("Status:", snapshot["retrieval_status"])
+            st.write("Context:", snapshot["architectural_context"])
+            st.write(
+                "Additional guidance checked:",
+                record["other_guidance_checked"] or "Not recorded"
+            )
+            with st.expander("Original retrieval snapshot"):
+                st.json(snapshot)
+
+        st.subheader("Saved evidence")
+        st.json(json.loads(record["refs"]))
+
+        st.download_button(
+            "Export draft decisions",
+            saved.to_csv(index=False),
+            "draft_decisions.csv",
+            mime="text/csv"
+        )
+
+    st.caption(
+        "Drafts are not approved firm standards. "
+        "Export decisions before leaving a hosted session."
+    )
 
 
 with e:
@@ -441,8 +496,10 @@ with g:
             key="evidence_method"
         )
 
+
         if evidence_query.strip():
             candidates = []
+            actual_method = method
 
             if method == "AI semantic search":
                 try:
@@ -450,20 +507,49 @@ with g:
                     candidates = semantic_search(
                         evidence_query, clauses
                     )
+                    status = (
+                        "Candidate evidence only"
+                        if candidates else "No candidate evidence"
+                    )
                 except Exception as exc:
                     st.warning(
                         f"AI unavailable: {exc}. "
                         "Using keyword fallback."
                     )
+                    actual_method = "Keyword search"
                     status, hits, candidates = search(
                         evidence_query, clauses
                     )
-                    st.write(status)
             else:
                 status, hits, candidates = search(
                     evidence_query, clauses
                 )
-                st.write(status)
+
+            st.write(status)
+            st.caption("Actual retrieval method: " + actual_method)
+
+            snapshot = build_snapshot(
+                evidence_query, actual_method, status,
+                context, register, clauses, pages,
+                warnings, candidates
+            )
+
+            state_payload = {
+                "issue": selected,
+                "query": evidence_query,
+                "method": actual_method,
+                "status": status,
+                "context": context,
+                "corpus": snapshot["corpus_hash"],
+                "candidates": snapshot["ranked_candidates"],
+                "comments": selected_rows.to_json(
+                    orient="records"
+                )
+            }
+
+            state_key = hashlib.sha256(
+                canonical_json(state_payload).encode("utf-8")
+            ).hexdigest()
 
             st.subheader("Candidate standards evidence")
 
@@ -594,18 +680,26 @@ with g:
                         key=f"ev_full_{i}"
                     )
 
+
                     checked = st.checkbox(
                         "I have checked this evidence",
-                        key=(
-                            f"ev_checked_{selected}_{context}_"
-                            f"{method}_{evidence_query}_"
-                            f"{h['document_id']}_"
-                            f"{h['revision']}_"
-                            f"{h['page']}_{h['clause']}"
-                        )
+                        key=f"checked_{state_key}_{i}"
                     )
 
                     if checked:
+                        roles = (
+                            ["Related but not applicable"]
+                            if blocked else list(EVIDENCE_ROLES)
+                        )
+
+                        role = st.selectbox(
+                            "Reviewer-assigned evidence role",
+                            roles,
+                            index=None,
+                            placeholder="Select evidence role",
+                            key=f"role_{state_key}_{i}"
+                        )
+
                         ref = {
                             k: h[k] for k in [
                                 "document_id",
@@ -615,14 +709,16 @@ with g:
                                 "excerpt"
                             ]
                         }
+
                         ref.update(assessment)
+                        ref["rank"] = i + 1
+                        ref["score"] = float(score)
+                        ref["evidence_role"] = role
                         ref["potential_conflict"] = (
                             evidence_identity(h) in conflict_keys
                         )
-                        refs.append(ref)
 
-                        if not blocked:
-                            applicable_refs.append(ref)
+                        refs.append(ref)
 
             if not candidates:
                 st.warning("No candidate passages retrieved.")
@@ -635,7 +731,8 @@ with g:
 
             st.subheader("Architectural reviewer decision")
 
-            with st.form("intelligent_evidence_decision"):
+
+            with st.form("decision_" + state_key):
                 reviewer = st.text_input(
                     "Reviewer name or role",
                     "Simulated BIM coordinator"
@@ -647,16 +744,18 @@ with g:
 
                 outcome = st.selectbox(
                     "Proposed decision",
-                    [
-                        "Insufficient evidence",
-                        "Existing rule",
-                        "Ambiguous guidance",
-                        "Suspected gap"
-                    ]
+                    list(DECISION_OUTCOMES),
+                    index=None,
+                    placeholder="Select reviewer decision"
                 )
 
                 rationale = st.text_area(
                     "Reason and evidence checked"
+                )
+
+                guidance = st.text_area(
+                    "Additional project or firm guidance checked",
+                    help="Required before proposing a suspected gap."
                 )
 
                 submitted = st.form_submit_button(
@@ -664,55 +763,33 @@ with g:
                 )
 
                 if submitted:
-                    checked_keys = {
-                        evidence_identity(ref) for ref in refs
-                    }
-
-                    if conflicts and outcome in (
-                        "Existing rule", "Suspected gap"
-                    ):
-                        st.error(
-                            "An unresolved potential conflict "
-                            "prevents this decision. Record "
-                            "Ambiguous guidance or Insufficient "
-                            "evidence for further review."
+                    try:
+                        validate_evidence_decision(
+                            outcome, refs, conflicts, guidance
                         )
 
-                    elif (
-                        conflicts
-                        and outcome == "Ambiguous guidance"
-                        and not conflict_keys.issubset(checked_keys)
-                    ):
-                        st.error(
-                            "Check all conflicting passages "
-                            "before saving ambiguous guidance."
+                        decision_id = save_decision(
+                            ROOT / "reviewer_local.sqlite3",
+                            selected,
+                            outcome,
+                            rationale,
+                            reviewer,
+                            refs,
+                            ", ".join(
+                                selected_rows.original_ids
+                            ),
+                            simulated,
+                            snapshot=snapshot,
+                            other_guidance_checked=guidance
                         )
 
-                    elif outcome == "Existing rule" and not applicable_refs:
-                        st.error(
-                            "Check at least one potentially applicable "
-                            "source before saving an existing rule. "
-                            "Out-of-scope evidence alone is insufficient."
+                        st.success(
+                            f"Evidence decision {decision_id} "
+                            "saved as a traceable draft."
                         )
-                    else:
-                        try:
-                            save_decision(
-                                ROOT / "reviewer_local.sqlite3",
-                                selected,
-                                outcome,
-                                rationale,
-                                reviewer,
-                                refs,
-                                ", ".join(
-                                    selected_rows.original_ids
-                                ),
-                                simulated
-                            )
-                            st.success(
-                                "Evidence decision saved as draft."
-                            )
-                        except ValueError as exc:
-                            st.error(str(exc))
+
+                    except ValueError as exc:
+                        st.error(str(exc))
 
             st.subheader("Saved draft decisions")
 
