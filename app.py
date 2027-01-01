@@ -1,4 +1,5 @@
 import streamlit as st
+from applicability import assess_applicability
 import pandas as pd
 from search import ROOT,load,search
 st.set_page_config(page_title='BIM IQ | Phase II',layout='wide')
@@ -334,6 +335,17 @@ with g:
             key="evidence_question_" + selected
         )
 
+        context = st.selectbox(
+            "Architectural context",
+            ["Unspecified", "New doors", "Retained doors"],
+            key="architectural_context_" + selected
+        )
+
+        st.caption(
+            "Select the actual project condition. "
+            "Relevant evidence is not necessarily applicable."
+        )
+
         method = st.radio(
             "Retrieval method",
             ["AI semantic search", "Keyword search"],
@@ -377,8 +389,13 @@ with g:
             )
 
             refs = []
+            applicable_refs = []
 
             for i, (score, h) in enumerate(candidates):
+                assessment = assess_applicability(h, context)
+                blocked = assessment["applicability"] in (
+                    "Excluded", "Out of scope"
+                )
                 with st.expander(
                     f"{h['document_id']} | "
                     f"{h['revision']} | "
@@ -391,6 +408,21 @@ with g:
                         f"Retrieval score: {score:.3f}"
                     )
                     st.write(h["excerpt"])
+
+                    st.caption(
+                        "Source scope: " + assessment["scope"]
+                        + " | Revision status: " + assessment["status"]
+                    )
+
+                    message = (
+                        assessment["applicability"] + ": "
+                        + assessment["reason"]
+                    )
+
+                    if blocked:
+                        st.warning(message)
+                    else:
+                        st.info(message)
 
                     source_path = (
                         ROOT / "standards" / h["filename"]
@@ -424,7 +456,7 @@ with g:
                     checked = st.checkbox(
                         "I have checked this evidence",
                         key=(
-                            f"ev_checked_{selected}_"
+                            f"ev_checked_{selected}_{context}_"
                             f"{method}_{evidence_query}_"
                             f"{h['document_id']}_"
                             f"{h['revision']}_"
@@ -433,7 +465,7 @@ with g:
                     )
 
                     if checked:
-                        refs.append({
+                        ref = {
                             k: h[k] for k in [
                                 "document_id",
                                 "revision",
@@ -441,7 +473,12 @@ with g:
                                 "clause",
                                 "excerpt"
                             ]
-                        })
+                        }
+                        ref.update(assessment)
+                        refs.append(ref)
+
+                        if not blocked:
+                            applicable_refs.append(ref)
 
             if not candidates:
                 st.warning("No candidate passages retrieved.")
@@ -483,10 +520,11 @@ with g:
                 )
 
                 if submitted:
-                    if outcome == "Existing rule" and not refs:
+                    if outcome == "Existing rule" and not applicable_refs:
                         st.error(
-                            "Check at least one relevant "
-                            "source before saving an existing rule."
+                            "Check at least one potentially applicable "
+                            "source before saving an existing rule. "
+                            "Out-of-scope evidence alone is insufficient."
                         )
                     else:
                         try:
