@@ -99,9 +99,84 @@ with b:
  st.dataframe(pd.DataFrame(register),hide_index=True)
  st.download_button('Download source register',(ROOT/'data/source_register.csv').read_bytes(),'source_register.csv')
 with c:
- df=pd.read_csv(ROOT/'data/review_comments.csv'); df=st.data_editor(df,hide_index=True,disabled=[col for col in df.columns if col!='category'],key='comments')
- st.caption('Synthetic examples. Category edits apply to this session only.')
- st.download_button('Download comments',(ROOT/'data/review_comments.csv').read_bytes(),'review_comments.csv')
+    st.header("Architectural Review Comments")
+
+    original_comments = pd.read_csv(
+        ROOT / "data/review_comments.csv"
+    )
+
+    st.caption(
+        "Synthetic architectural review records. "
+        "Only the category can be edited."
+    )
+
+    df = st.data_editor(
+        original_comments,
+        hide_index=True,
+        disabled=[
+            col for col in original_comments.columns
+            if col != "category"
+        ],
+        column_config={
+            "category": st.column_config.SelectboxColumn(
+                "Category",
+                options=[
+                    "Door tagging",
+                    "Room tagging",
+                    "Other"
+                ],
+                required=True
+            )
+        },
+        key="comments"
+    )
+
+    changed_categories = int(
+        (
+            df["category"].fillna("")
+            != original_comments["category"].fillna("")
+        ).sum()
+    )
+
+    m1, m2, m3 = st.columns(3)
+
+    m1.metric("Original comments", len(original_comments))
+    m2.metric("Edited categories", changed_categories)
+    m3.metric("Current comments", len(df))
+
+    if changed_categories:
+        st.info(
+            "Category corrections will be used in the "
+            "next comment analysis. Export edited comments "
+            "to retain your corrections."
+        )
+
+    st.subheader("Comment exports")
+
+    left, right = st.columns(2)
+
+    left.download_button(
+        "Download original comments",
+        (ROOT / "data/review_comments.csv").read_bytes(),
+        file_name="bim_iq_original_comments.csv",
+        mime="text/csv",
+        key="download_original_comments"
+    )
+
+    right.download_button(
+        "Download edited comments",
+        df.to_csv(index=False),
+        file_name="bim_iq_edited_comments.csv",
+        mime="text/csv",
+        key="download_edited_comments"
+    )
+
+    st.caption(
+        "The original CSV remains unchanged. "
+        "Category corrections are session-based "
+        "and are not automatically saved to disk."
+    )
+
 
 from workflow import group_comments,save_decision,decisions
 import fitz
@@ -302,15 +377,43 @@ with f:
         "using semantic classification."
     )
 
+    current_input = df.to_csv(index=False)
+
+    if (
+        "ai_comments" in st.session_state
+        and st.session_state.get("ai_input") != current_input
+    ):
+        st.session_state.pop("ai_comments", None)
+        st.session_state.pop("ai_input", None)
+        st.session_state["analysis_invalidated"] = True
+
+    st.caption(
+        "Running a new analysis resets previous reviewer "
+        "classification corrections. Export them first."
+    )
+
     if st.button("Analyse review comments"):
         try:
             from comment_intelligence import classify_comments
             with st.spinner("Analysing architectural comments..."):
                 st.session_state["ai_comments"] = classify_comments(df)
-                st.session_state["ai_input"] = df.to_csv(index=False)
+                st.session_state["ai_input"] = current_input
+                st.session_state["analysis_generation"] = (
+                    st.session_state.get("analysis_generation", 0) + 1
+                )
+                st.session_state["analysis_invalidated"] = False
         except Exception as exc:
             st.session_state.pop("ai_comments", None)
+            st.session_state.pop("ai_input", None)
+            st.session_state["analysis_invalidated"] = True
             st.error(f"AI analysis unavailable: {exc}")
+
+    if st.session_state.get("analysis_invalidated", False):
+        st.warning(
+            "Comments have changed. Previous classifications "
+            "and reviewer corrections are no longer current. "
+            "Run the analysis again."
+        )
 
     if "ai_comments" in st.session_state:
         if st.session_state["ai_input"] != df.to_csv(index=False):
@@ -334,7 +437,11 @@ with f:
                 Projects=("project_id", "nunique")
             )
 
-            st.subheader("Recurring architectural issues")
+            st.subheader("AI-suggested recurring architectural issues")
+            st.caption(
+                "This summary shows AI suggestions before "
+                "reviewer corrections."
+            )
             st.bar_chart(summary.reset_index(), x="suggested_issue", y="Issue_rows", horizontal=True)
             st.dataframe(summary)
 
@@ -363,12 +470,44 @@ with f:
                     col for col in edited.columns
                     if col not in ["reviewer_issue", "reviewed"]
                 ],
-                key="ai_comment_review"
+                key=(
+                    "ai_comment_review_"
+                    + str(st.session_state.get("analysis_generation", 0))
+                )
+            )
+
+            effective = reviewed.copy()
+
+            effective["effective_issue"] = effective["suggested_issue"]
+
+            confirmed = effective["reviewed"].fillna(False).astype(bool)
+
+            effective.loc[confirmed, "effective_issue"] = (
+                effective.loc[confirmed, "reviewer_issue"]
+                .fillna("Unclassified")
+                .replace("", "Unclassified")
+            )
+
+            st.subheader("Current classification summary")
+
+            reviewed_summary = effective.groupby(
+                "effective_issue"
+            ).agg(
+                Issue_rows=("original_ids", "size"),
+                Reviewed_rows=("reviewed", "sum"),
+                Projects=("project_id", "nunique")
+            )
+
+            st.dataframe(reviewed_summary)
+
+            st.caption(
+                "Confirmed reviewer corrections are used here. "
+                "Unreviewed records remain AI suggestions."
             )
 
             st.download_button(
                 "Export comment analysis",
-                reviewed.to_csv(index=False),
+                effective.to_csv(index=False),
                 "bim_iq_comment_analysis.csv",
                 mime="text/csv"
             )
@@ -411,17 +550,7 @@ with g:
             "Comment intelligence tab first."
         )
     else:
-        verified = reviewed.copy()
-
-        verified["effective_issue"] = verified["suggested_issue"]
-
-        mask = verified["reviewed"].fillna(False).astype(bool)
-
-        verified.loc[mask, "effective_issue"] = (
-            verified.loc[mask, "reviewer_issue"]
-            .fillna("Unclassified")
-            .replace("", "Unclassified")
-        )
+        verified = effective.copy()
 
         available = sorted(
             verified["effective_issue"].unique()
@@ -430,7 +559,10 @@ with g:
         selected = st.selectbox(
             "Select architectural issue",
             available,
-            key="evidence_issue"
+            key=(
+                "evidence_issue_"
+                + str(st.session_state.get("analysis_generation", 0))
+            )
         )
 
         selected_rows = verified[
@@ -472,16 +604,20 @@ with g:
             "Unreviewed classifications remain AI suggestions."
         )
 
+        generation = str(
+            st.session_state.get("analysis_generation", 0)
+        )
+
         evidence_query = st.text_input(
             "Standards evidence question",
             questions.get(selected, selected),
-            key="evidence_question_" + selected
+            key="evidence_question_" + generation + "_" + selected
         )
 
         context = st.selectbox(
             "Architectural context",
             ["Unspecified", "New doors", "Retained doors"],
-            key="architectural_context_" + selected
+            key="architectural_context_" + generation + "_" + selected
         )
 
         st.caption(
@@ -493,7 +629,7 @@ with g:
             "Retrieval method",
             ["AI semantic search", "Keyword search"],
             horizontal=True,
-            key="evidence_method"
+            key="evidence_method_" + generation
         )
 
 
@@ -535,6 +671,7 @@ with g:
             )
 
             state_payload = {
+                "analysis_generation": generation,
                 "issue": selected,
                 "query": evidence_query,
                 "method": actual_method,
