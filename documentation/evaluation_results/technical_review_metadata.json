@@ -1,0 +1,27 @@
+{
+  "evaluation": "Phase II technical review development benchmark",
+  "generated_at": "2027-01-02T07:23:18.097024+00:00",
+  "python_version": "3.11.9",
+  "dataset_sha256": "bab4ac6f7b8c5748ca83866ae55eeb0473795dd575f1f02f290c386fb4eee204",
+  "corpus_hash": "c236731d780f647094a36d589f6ae394d751c6311a6d208272f6762f147fecd8",
+  "searched_revisions": [
+    "BIM-001 R02",
+    "DOC-001 R01",
+    "DOR-001 R01",
+    "QC-001 R01"
+  ],
+  "processed_pages": 33,
+  "searchable_pages": 31,
+  "knowledge_clauses": 117,
+  "coverage_warnings": [],
+  "top_k": 3,
+  "limitations": [
+    "Development questions, not independent held-out tests.",
+    "Expected references are development labels.",
+    "Retrieval hits do not establish answer correctness.",
+    "Semantic candidate-only status is not abstention.",
+    "Applicability rules do not establish clause relevance.",
+    "No independent architectural reviewer assessment.",
+    "Timing may include model loading and index construction."
+  ]
+}

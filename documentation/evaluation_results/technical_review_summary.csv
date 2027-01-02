@@ -1,0 +1,3 @@
+method,total_questions,answerable_questions,page_hits_at_3,clause_hits_at_3,page_recall_at_3,clause_recall_at_3,unsupported_questions,unsupported_explicit_abstentions,unsupported_candidate_only,independent_reviewer_assessments
+Keyword,8,2,2,2,1.0,1.0,6,6,0,0
+Semantic,8,2,2,2,1.0,1.0,6,0,6,0

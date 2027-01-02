@@ -1,0 +1,9 @@
+test_id,test_group,question,architectural_context,expected_outcome,expected_document,expected_revision,expected_page,expected_clause,validation_status
+TR01,Technical review,What is our standard for tagging doors?,New doors,Existing rule,DOC-001,R01,3,3.2,Development label - independent review pending
+TR02,Technical review,Should door tags be reused across distinct openings?,New doors,Existing rule,DOC-001,R01,3,3.2,Development label - independent review pending
+TR03,Technical review,How should retained existing doors be tagged during renovation?,Retained doors,Insufficient evidence,,,,,Development label - independent review pending
+UC01,Unsupported challenge,What fire resistance rating is required for hospital doors?,Unspecified,Insufficient evidence,,,,,Development label - independent review pending
+UC02,Unsupported challenge,What is the approved tag prefix for retained existing doors?,Retained doors,Insufficient evidence,,,,,Development label - independent review pending
+UC03,Unsupported challenge,What is the firm's standard for structural steel beam connections?,Unspecified,Insufficient evidence,,,,,Development label - independent review pending
+UC04,Unsupported challenge,What are the approved acoustic ratings for recording studio doors?,Unspecified,Insufficient evidence,,,,,Development label - independent review pending
+UC05,Unsupported challenge,What is the required waterproofing membrane thickness for basement walls?,Unspecified,Insufficient evidence,,,,,Development label - independent review pending
